@@ -1,6 +1,6 @@
 # Übergabe: PocketPal Vulkan-Fork
 
-Stand 2026-12-03. Für einen neuen Chat: zuerst diese Datei lesen, dann `DECISIONS.md` (Begründungen, Log) und `ABNAHME.md` (Prüfpunkte).
+Stand 2026-12-06. Für einen neuen Chat: zuerst diese Datei lesen, dann `DECISIONS.md` (Begründungen, Log) und `ABNAHME.md` (Prüfpunkte).
 
 ## Ziel
 
@@ -11,12 +11,12 @@ PocketPal (React Native, llama.rn) nutzt auf dem Pixel 9 Pro XL (Tensor G4, Mali
 | Punkt | Stand |
 |---|---|
 | Basis | PocketPal 1.25.1 (`upstream/main` `f83a909`), llama.rn `0.13.0-rc.11` |
-| Aktiver Branch | `vulkan-mali-v1.25.1` |
+| Aktiver Branch | `vulkan-mali-v1.25.1`; Lauf 5 auf `claude/pocketpal-vulkan-lauf-5-ibq2ts` (Draft-PR dorthin) |
 | Rollback | Branch `vulkan-mali` (PocketPal 1.22.1, llama.rn rc.9, Lauf #3 grün) |
 | Upstream-Branch Deutsch | `i18n-de` (nur Übersetzung, auf altem `main`, noch nicht als PR eingereicht) |
 | Letzter Build | Lauf `47095742833` (#4) auf 1.25.1: grün, APK `pocketpal-vulkan-true-f16off-true-4` |
-| Build-Weg | ab 2026-12-03 nur noch lokal; Actions-Workflow im Fork deaktiviert |
-| Gerätetest | **offen**: ob die GPU erkannt wird, ist unbelegt |
+| Build-Weg | ab 2026-12-03 nur noch lokal: `./fork/build-local.sh` (beide F16-Varianten); Actions-Workflow im Fork deaktiviert |
+| Gerätetest | Lauf #4: GPU erkannt (`Vulkan/igpu/Vulkan0`), TG 2,5× CPU, PP halb so schnell wie CPU. Lauf 5: Build und Messung offen (`ABNAHME.md`) |
 
 ## Was der Fork ändert
 
@@ -51,8 +51,8 @@ Fallstricke:
 
 ## Offene Punkte (priorisiert)
 
-1. **Gerätetest**: `Backends`-Zeile, dann GPU gegen CPU (Antwortgleichheit, t/s im zweiten Lauf). Ohne diese Daten keine Optimierung.
-2. Falls die GPU langsam ist: optionale Shader-Features (`integer_dot`, `coopmat`) mit neuerem `glslc` testen; F16 an/aus vergleichen.
+1. **Lauf 5 messen**: beide APKs aus `build-local.sh`, Protokoll in `ABNAHME.md`. Erst danach Optimierung.
+2. Prompt-Verarbeitung auf der GPU langsamer als CPU: nach dem F16-Vergleich optionale Shader-Features (`integer_dot`, `coopmat`) mit neuerem `glslc` (NDK oder Vulkan SDK) testen, als eigener Lauf.
 3. Eigener Keystore als Actions-Secret statt Debug-Keystore.
 4. Upstream-PR `i18n-de`: vorher klären, ob das Projekt Übersetzungen per PR oder Übersetzungsportal annimmt. Branch dafür auf aktuellen `main` neu aufsetzen (60 neue Texte aus 1.25.1 fehlen dort noch).
 5. Älterer Sprachmodus-Block im Deutschen duzt noch.
@@ -63,4 +63,4 @@ San zieht Repo und Fork auf `j5tud` um. Danach in einem neuen Chat:
 - Dem Chat Zugriff auf `j5tud/pocketpal-ai` geben (GitHub-Freigabe für Claude).
 - Remote umstellen: `git remote set-url origin https://github.com/j5tud/pocketpal-ai`
 - Actions im neuen Repo prüfen. Nach einer Übertragung bleiben Branches erhalten; ob alte Laufhistorie und Artifacts mitkommen, ist nicht geprüft. Eine frisch geforkte Kopie startet mit deaktivierten Workflows.
-- Commit-Autor künftig an `j5tud` anpassen (bisher `FenrisSulfr`).
+- Commit-Autor künftig an `j5tud` anpassen (bisher `FenrisSulfr`). Erledigt 2026-12-06: Remote zeigt auf `j5tud/pocketpal-ai`, Autor `j5tud`.
