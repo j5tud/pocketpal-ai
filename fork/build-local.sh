@@ -34,6 +34,12 @@ export ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a
 export ORG_GRADLE_PROJECT_rnllamaVariants=rnllama,rnllama_v8,rnllama_v8_2_dotprod_i8mm,rnllama_v8_2_dotprod_i8mm_vulkan
 export RNLLAMA_SKIP_POSTINSTALL=1
 export PLUS_STORE_GATE=false
+# Metro's babel transform of phonemize/dist/en-g2p.cjs (4.3 MB) needs more than
+# the ~2 GB default V8 heap; fewer workers keep the total within laptop RAM.
+export NODE_OPTIONS="--max-old-space-size=${PP_NODE_HEAP_MB:-4096}"
+export ORG_GRADLE_PROJECT_metroMaxWorkers="${PP_METRO_WORKERS:-2}"
+mem_gb=$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo)
+echo "== RAM ${mem_gb} GB, Node heap ${PP_NODE_HEAP_MB:-4096} MB, Metro workers ${PP_METRO_WORKERS:-2}"
 
 echo "== $(date -Is) build $SHA, variants: ${VARIANTS[*]}"
 yarn install --frozen-lockfile
