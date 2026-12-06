@@ -172,6 +172,16 @@
       "rejected": [
         "actions-private-repo-manual-dispatch"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "mobile-build-on-phone-until-own-server",
+      "reason": "build must work while laptop and PC are unreachable; own server planned and settled outside this project",
+      "scope": "interim; separate branch, not part of run 5 measurements",
+      "rejected": [
+        "hourly-rented-server",
+        "laptop-as-ssh-build-host"
+      ]
     }
   ],
   "status": {
