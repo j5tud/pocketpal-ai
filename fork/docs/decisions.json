@@ -130,13 +130,23 @@
         "in-app-runtime-toggle",
         "shader-features-same-run"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "fork-tests-green-restore-upstream-workflows",
+      "pr": 2,
+      "rejected": [
+        "skip-or-delete-tests",
+        "workflows-with-changed-triggers"
+      ]
     }
   ],
   "status": {
     "ci": "disabled_local_builds",
     "last_apk": "run_4_f16off_true",
     "device_test": "run_4_done_gpu_detected",
-    "run_5": "code_done_build_pending"
+    "run_5": "code_done_build_pending",
+    "tests": "green_on_chore_fork_tests_green_pr2"
   },
   "green_criteria": [
     {
@@ -223,6 +233,11 @@
       "id": "slider-emits-programmatic-changes",
       "status": "refuted",
       "evidence": "@react-native-community/slider 5.0.1 dispatches only fromUser events"
+    },
+    {
+      "id": "ggml-vk-disable-f16-is-read",
+      "status": "confirmed",
+      "evidence": "llama.rn v0.13.0-rc.11 ggml-vulkan.cpp:4354-4356"
     }
   ]
 }
