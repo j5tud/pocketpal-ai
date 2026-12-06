@@ -139,6 +139,30 @@
         "skip-or-delete-tests",
         "workflows-with-changed-triggers"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "private-repo-fenrissulfr-pocketpal-vulkan",
+      "rejected": [
+        "mirror-everything",
+        "empty-repo"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "local-claude-session-after-run-5",
+      "rejected": [
+        "keep-cloud",
+        "builds-only-local"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "setup-build-env-user-space",
+      "rejected": [
+        "android-studio",
+        "distro-packages"
+      ]
     }
   ],
   "status": {
@@ -146,7 +170,9 @@
     "last_apk": "run_4_f16off_true",
     "device_test": "run_4_done_gpu_detected",
     "run_5": "code_done_build_pending",
-    "tests": "green_on_chore_fork_tests_green_pr2"
+    "tests": "green_on_chore_fork_tests_green_pr2",
+    "repo": "private_FenrisSulfr_pocketpal-vulkan",
+    "script_validation": "setup_green_build_blocked_by_maven_429_in_cloud"
   },
   "green_criteria": [
     {
@@ -238,6 +264,11 @@
       "id": "ggml-vk-disable-f16-is-read",
       "status": "confirmed",
       "evidence": "llama.rn v0.13.0-rc.11 ggml-vulkan.cpp:4354-4356"
+    },
+    {
+      "id": "old-ndk-glslc-disables-shader-features",
+      "status": "open",
+      "evidence": "NDK 27.3 glslc reports shaderc v2022.3 ndk-r26c; all 7 features OFF"
     }
   ]
 }

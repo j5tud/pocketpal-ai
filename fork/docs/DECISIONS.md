@@ -29,6 +29,9 @@ Maschinenlesbare Fassung: `decisions.json`.
 | 2026-12-06 | OpenCL-Hinweis nur bei OpenCL-GPU | Fehler 2: Hinweis erschien bei Vulkan und bei CPU | Hinweis für Vulkan umformulieren (keine belegte Vulkan-Quantisierungsempfehlung) |
 | 2026-12-06 | Benchmark speichert das tatsächlich genutzte Backend (`context.gpu`, `devices`, `reasonNoGPU`, `androidLib`) | Fehler 3: Karte zeigte angeforderte Einstellungen; bei Vulkan0 mit 0 Schichten kann llama.cpp Prompt-Verarbeitung trotzdem auf die GPU auslagern | Bei 0 Schichten nur „CPU“ anzeigen (ggf. falsch bei Op-Offload) |
 | 2026-12-06 | F16-Vergleich über zwei APKs aus demselben Commit, nur `-PvkDisableF16` unterscheidet sich; Skript `fork/build-local.sh` | Isoliert den F16-Effekt, kein Code nötig; zweiter Build inkrementell | Laufzeit-Schalter in der App (Native-Modul nötig, mehr Code); Shader-Features im selben Lauf (vermischt Effekte) |
+| 2026-12-06 | Privates Repo `FenrisSulfr/pocketpal-vulkan` (nur Fork-Branches plus `main`), Actions dort aus | Öffentliches Repo legt Keystore und Fork-Stand offen; ein GitHub-Fork kann nicht privat werden. Konto `FenrisSulfr`, weil die Cloud-Sitzung so verbunden ist; unter `j5tud` darf sie keine Repos anlegen | Alles 1:1 spiegeln; leeres Repo |
+| 2026-12-06 | Nach Lauf 5 Arbeit in einer lokalen Claude-Code-Sitzung auf dem Laptop (Linux) | Remote Control bietet die Laptop-Ordner Cloud-Sitzungen nicht an (Ursache offen); Builds sind ohnehin lokal | Weiter in der Cloud; nur Builds lokal |
+| 2026-12-06 | `fork/setup-build-env.sh`: JDK 17, Node 22, SDK, NDK 27.3, CMake ohne sudo nach `~/.local/pocketpal-build` | Laptop hatte keine Build-Umgebung | Android Studio (schwerer, GUI); Distributionspakete (sudo, Versionen uneinheitlich) |
 | 2026-12-06 | Fork-Tests grün (PR #2, Branch `chore/fork-tests-green`): Upstream-`ci.yml`/`release.yml` unverändert zurück, Tests kennen Deutsch und `GGML_VK_DISABLE_F16` | 5 Tests in 6 Suites waren schon auf `dc6df80` rot; Workflows bleiben im Fork wirkungslos (nur `main` bzw. manuell, Actions aus) | Tests abschalten oder löschen; Workflows mit geänderten Triggern (Tests prüfen den Inhalt) |
 
 ## Log
@@ -74,6 +77,8 @@ Maschinenlesbare Fassung: `decisions.json`.
 - Commits: `fix(settings)` (Fehler 1+2), `fix(benchmark)` (Fehler 3). Geprüft: ESLint, `tsc`, Jest Settings (77/77) und Benchmark (52/52). Die neuen Tests schlagen ohne Fix fehl (gegengeprüft).
 - Build: `fork/build-local.sh` baut `f16off-true` und `f16off-false` aus demselben Commit. Gerätetest und Messung stehen aus.
 - F16-Schalter belegt: llama.rn `v0.13.0-rc.11` liest `GGML_VK_DISABLE_F16` in `ggml-vulkan.cpp:4354` und setzt damit `device->fp16 = false`. Der A/B-Vergleich misst also tatsächlich F16. Die `fp16:`-Zeile im Log ist nur Debug-Level, für logcat ungeeignet.
+- Skript-Prüfung im Cloud-Container: `setup-build-env.sh` komplett grün. `build-local.sh` bis einschließlich Vulkan-Setup (156 Shader-Quellen) und Gradle-Start geprüft; der Gradle-Build scheiterte zweimal an Maven Central `429 Too Many Requests` über den Container-Proxy (umgebungsbedingt, nach einer Wiederholung abgebrochen). Kompilieren und APK-Prüfung sind damit auf dem Laptop erstmals belegt.
+- Befund für Aufgabe 3: NDK 27.3 liefert `glslc` aus `shaderc v2022.3 ndk-r26c`. Plausible Ursache für alle Shader-Features OFF; neueres `glslc` (Vulkan SDK) testen.
 - Prozessfehler (zweimal): Ein abgelehnter Commit (commitlint bzw. `.gitignore` für `workflows/`) ließ Dateien im Index, die im nächsten Commit landeten. Force-Push ist per Repo-Regel gesperrt, die Commits bleiben gemischt; Begründung steht in den PRs #1 und #2. Gegenmaßnahme: nach jedem Commit prüfen, ob er zustande kam.
 
 ## Offene Risiken
