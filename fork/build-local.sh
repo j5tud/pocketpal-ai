@@ -19,7 +19,13 @@ mkdir -p "$OUT"
 LOG="$OUT/build-$SHA.log"
 exec > >(tee -a "$LOG") 2>&1
 
-: "${ANDROID_HOME:?ANDROID_HOME is not set}"
+missing=()
+for tool in node yarn java g++ git patch unzip; do command -v "$tool" >/dev/null || missing+=("$tool"); done
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "Missing: ${missing[*]}. Run ./fork/setup-build-env.sh, then: source ~/.local/pocketpal-build/env.sh"
+  exit 1
+fi
+: "${ANDROID_HOME:?ANDROID_HOME is not set (source ~/.local/pocketpal-build/env.sh)}"
 NDK="$ANDROID_HOME/ndk/27.3.13750724"
 [ -d "$NDK" ] || { echo "NDK missing: $NDK (sdkmanager --install 'ndk;27.3.13750724')"; exit 1; }
 

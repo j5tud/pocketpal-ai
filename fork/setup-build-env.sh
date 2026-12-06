@@ -47,8 +47,10 @@ if [ ! -x node/bin/node ]; then
   rm -rf node && mkdir node && tar -xJf node.tar.xz -C node --strip-components=1 && rm node.tar.xz
 fi
 export PATH="$PP_BUILD/node/bin:$PATH"
-[ -x node/bin/yarn ] || npm install -g "yarn@$YARN_VERSION"
-echo "node $(node --version), yarn $(yarn --version)"
+# --prefix: a user npm prefix (~/.npmrc, NPM_CONFIG_PREFIX) would put yarn elsewhere.
+[ -x node/bin/yarn ] || npm install -g --prefix "$PP_BUILD/node" "yarn@$YARN_VERSION"
+[ -x node/bin/yarn ] || { echo "yarn did not land in $PP_BUILD/node/bin"; exit 1; }
+echo "node $(node/bin/node --version), yarn $(node/bin/yarn --version)"
 
 # GitHub CLI for fork/publish-apks.sh; skipped if gh is installed system-wide.
 if ! command -v gh >/dev/null && [ ! -x gh/bin/gh ]; then
