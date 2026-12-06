@@ -50,3 +50,19 @@ trap 'rm -f "$NOTES"' EXIT
 
 echo "== $REPO: pre-release $TAG with ${#APKS[@]} APK(s)"
 gh release create "$TAG" "${APKS[@]}" --repo "$REPO" --prerelease "${DRAFT[@]}" --target "$FULL_SHA" --title "Build $SHA ($(date +%Y-%m-%d))" --notes-file "$NOTES"
+
+# Delete local copies only after GitHub reports every APK with the same size.
+if [ ${#DRAFT[@]} -gt 0 ]; then
+  echo "== Draft: local APKs kept"
+  exit 0
+fi
+UPLOADED="$(gh api "repos/$REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name) \(.size) \(.state)"')"
+for apk in "${APKS[@]}"; do
+  if grep -qx "$(basename "$apk") $(stat -c%s "$apk") uploaded" <<< "$UPLOADED"; then
+    rm -f "$apk"
+    echo "== verified and deleted locally: $(basename "$apk")"
+  else
+    echo "== NOT verified, kept: $apk"
+  fi
+done
+echo "== Release: https://github.com/$REPO/releases/tag/$TAG"
