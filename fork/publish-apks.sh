@@ -24,7 +24,8 @@ APKS=(fork/out/pocketpal-vulkan-"$SHA"-f16off-*.apk)
 [ ${#APKS[@]} -gt 0 ] || { echo "No APKs for $SHA in fork/out/. Run ./fork/build-local.sh first."; exit 1; }
 
 command -v gh >/dev/null || { echo "gh missing: source ~/.local/pocketpal-build/env.sh (or install GitHub CLI)"; exit 1; }
-[ "$(gh repo view "$REPO" --json isPrivate -q .isPrivate)" = "true" ] || { echo "$REPO is not private, refusing to upload"; exit 1; }
+PRIVATE="$(gh api "repos/$REPO" --jq .private 2>/dev/null)" || { echo "Cannot read $REPO (gh auth login? repo name?)"; exit 1; }
+[ "$PRIVATE" = "true" ] || { echo "$REPO is not private, refusing to upload"; exit 1; }
 
 # The release points at the built commit, so it must exist on GitHub.
 gh api "repos/$REPO/commits/$FULL_SHA" --silent 2>/dev/null || { echo "Commit $SHA is not in $REPO yet: push the branch first."; exit 1; }
