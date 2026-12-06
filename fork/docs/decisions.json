@@ -176,7 +176,7 @@
     {
       "date": "2026-12-06",
       "id": "mobile-build-on-phone-until-own-server",
-      "reason": "build must work while laptop and PC are unreachable; own server planned and settled outside this project",
+      "reason": "build must work while laptop and PC are unreachable; own server planned and settled in a separate chat",
       "scope": "interim; separate branch, not part of run 5 measurements",
       "rejected": [
         "hourly-rented-server",
