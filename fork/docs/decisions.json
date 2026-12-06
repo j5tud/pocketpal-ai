@@ -163,6 +163,15 @@
         "android-studio",
         "distro-packages"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "no-github-actions-ever",
+      "hard_rule": true,
+      "reason": "owner directive",
+      "rejected": [
+        "actions-private-repo-manual-dispatch"
+      ]
     }
   ],
   "status": {
@@ -270,5 +279,8 @@
       "status": "open",
       "evidence": "NDK 27.3 glslc reports shaderc v2022.3 ndk-r26c; all 7 features OFF"
     }
+  ],
+  "hard_rules": [
+    "no GitHub Actions builds in any repo"
   ]
 }
