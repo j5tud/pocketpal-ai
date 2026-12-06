@@ -196,6 +196,12 @@ export const BenchmarkScreen: React.FC = observer(() => {
         wallTimeMs,
         uuid: uuidv4(),
         initSettings: modelStore.activeContextSettings,
+        activeBackend: {
+          gpu: modelStore.context.gpu,
+          devices: modelStore.context.devices?.slice(),
+          reasonNoGPU: modelStore.context.reasonNoGPU || undefined,
+          androidLib: modelStore.context.androidLib,
+        },
       };
 
       benchmarkStore.addResult(result);

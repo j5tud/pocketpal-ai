@@ -845,6 +845,13 @@ export interface BenchmarkResult {
   uuid: string;
   submitted?: boolean;
   initSettings?: ContextInitParams | LegacyContextInitParams;
+  // Fork: backend the loaded context reported, not the requested settings
+  activeBackend?: {
+    gpu: boolean;
+    devices?: string[];
+    reasonNoGPU?: string;
+    androidLib?: string;
+  };
 }
 
 export type DeviceInfo = {

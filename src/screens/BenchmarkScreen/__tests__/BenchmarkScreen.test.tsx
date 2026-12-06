@@ -194,6 +194,38 @@ describe('BenchmarkScreen', () => {
       });
     });
 
+    it('records the backend the context reports', async () => {
+      modelStore.activeModelId = modelStore.models[0].id;
+      const context = new LlamaContext(mockLlamaContextParams);
+      (context.bench as jest.Mock).mockResolvedValue({
+        speedPp: 100,
+        speedTg: 10,
+      });
+      Object.assign(context, {
+        gpu: true,
+        devices: ['Vulkan0'],
+        reasonNoGPU: '',
+        androidLib: 'rnllama_jni_v8_2_dotprod_i8mm_vulkan',
+      });
+      modelStore.context = context;
+      const {getByTestId} = render(<BenchmarkScreen />);
+
+      fireEvent.press(getByTestId('start-test-button'));
+
+      await waitFor(() => {
+        expect(benchmarkStore.addResult).toHaveBeenCalledWith(
+          expect.objectContaining({
+            activeBackend: {
+              gpu: true,
+              devices: ['Vulkan0'],
+              reasonNoGPU: undefined,
+              androidLib: 'rnllama_jni_v8_2_dotprod_i8mm_vulkan',
+            },
+          }),
+        );
+      });
+    });
+
     describe('when bench rejects', () => {
       let consoleError: jest.SpyInstance;
 

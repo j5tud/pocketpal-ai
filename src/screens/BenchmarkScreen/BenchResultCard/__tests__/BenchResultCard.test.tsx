@@ -104,6 +104,46 @@ describe('BenchResultCard', () => {
     expect(getByText(/4 GB \/ 8 GB/)).toBeTruthy();
   });
 
+  it('shows the backend the context actually ran on', () => {
+    const {getByTestId, rerender, queryByTestId} = render(
+      <BenchResultCard
+        result={{
+          ...mockResult,
+          activeBackend: {gpu: true, devices: ['Vulkan0']},
+        }}
+        onDelete={mockOnDelete}
+        onShare={mockOnShare}
+      />,
+    );
+    expect(getByTestId('bench-active-backend').props.children).toBe(
+      'Active: GPU (Vulkan0)',
+    );
+
+    rerender(
+      <BenchResultCard
+        result={{
+          ...mockResult,
+          activeBackend: {gpu: false, reasonNoGPU: 'n_gpu_layers is 0'},
+        }}
+        onDelete={mockOnDelete}
+        onShare={mockOnShare}
+      />,
+    );
+    expect(getByTestId('bench-active-backend').props.children).toBe(
+      'Active: CPU (n_gpu_layers is 0)',
+    );
+
+    // Results saved before the fork change carry no backend
+    rerender(
+      <BenchResultCard
+        result={mockResult}
+        onDelete={mockOnDelete}
+        onShare={mockOnShare}
+      />,
+    );
+    expect(queryByTestId('bench-active-backend')).toBeNull();
+  });
+
   it('formats different durations correctly', () => {
     // Test with milliseconds
     const shortResult = {...mockResult, wallTimeMs: 500};
