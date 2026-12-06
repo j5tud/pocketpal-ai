@@ -191,7 +191,8 @@
     "run_5": "code_done_build_pending",
     "tests": "green_on_chore_fork_tests_green_pr2",
     "repo": "private_FenrisSulfr_pocketpal-vulkan",
-    "script_validation": "setup_green_build_blocked_by_maven_429_in_cloud"
+    "script_validation": "setup_green_build_blocked_by_maven_429_in_cloud",
+    "mobile_build": "parked_until_needed_plan_termux"
   },
   "green_criteria": [
     {
