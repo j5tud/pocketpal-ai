@@ -2,7 +2,7 @@
 
 ## Build (lokal)
 
-`./fork/build-local.sh` baut aus demselben Commit `fork/out/pocketpal-vulkan-<sha>-f16off-true.apk` und `…-f16off-false.apk`. Beide haben dieselbe Paket-ID und Version: nacheinander **drüber installieren**, nicht deinstallieren, sonst sind die Modelle weg. Welche Variante gerade installiert ist, zeigt die App nicht an: Dateinamen notieren. Eine Kontrolle per logcat ist unsicher: ggml-vulkan gibt die Zeile `fp16: …` nur auf Debug-Level aus (`GGML_LOG_DEBUG`). Dass der Schalter wirkt, ist im Quellcode belegt (rc.11 `ggml-vulkan.cpp:4354–4356`: `device->fp16 = !force_disable_f16 && fp16_storage && fp16_compute`).
+`./fork/build-local.sh` baut aus demselben Commit `fork/out/pocketpal-vulkan-<sha>-f16off-true.apk` und `…-f16off-false.apk`. Aufs Handy: `./fork/publish-apks.sh` lädt beide als Pre-Release ins private Repo (einmalig `gh auth login`); am Handy im Browser unter Releases herunterladen. Beide haben dieselbe Paket-ID und Version: nacheinander **drüber installieren**, nicht deinstallieren, sonst sind die Modelle weg. Welche Variante gerade installiert ist, zeigt die App nicht an: Dateinamen notieren. Eine Kontrolle per logcat ist unsicher: ggml-vulkan gibt die Zeile `fp16: …` nur auf Debug-Level aus (`GGML_LOG_DEBUG`). Dass der Schalter wirkt, ist im Quellcode belegt (rc.11 `ggml-vulkan.cpp:4354–4356`: `device->fp16 = !force_disable_f16 && fp16_storage && fp16_compute`).
 
 ## Fehler 1–3
 
