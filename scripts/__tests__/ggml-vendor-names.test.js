@@ -135,7 +135,18 @@ describe('names the app shares with the vendored ggml', () => {
     const read = getenvNames(
       sources(path.join(VENDORED_GGML, 'src'), /\.(c|cpp|h|hpp)$/),
     );
-    expect(llamaSetenvNames.filter(name => !read.has(name))).toEqual([]);
+    // Fork: the npm package ships without ggml-vulkan; fork/setup-vulkan.sh
+    // adds it from the llama.rn git tag. Without that source, accept only the
+    // names verified in that tag (v0.13.0-rc.11, ggml-vulkan.cpp:4354).
+    const vulkanSrc = path.join(VENDORED_GGML, 'src', 'ggml-vulkan');
+    const forkVulkanNames = fs.existsSync(vulkanSrc)
+      ? new Set()
+      : new Set(['GGML_VK_DISABLE_F16']);
+    expect(
+      llamaSetenvNames.filter(
+        name => !read.has(name) && !forkVulkanNames.has(name),
+      ),
+    ).toEqual([]);
   });
 
   it("sets only WSP_GGML_ env vars whisper.rn's ggml reads", () => {
