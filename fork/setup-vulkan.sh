@@ -17,12 +17,17 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 echo "::group::Fetch sources"
-git clone --depth 1 --branch "$LLAMA_RN_TAG" https://github.com/mybigday/llama.rn "$TMP/llama.rn"
+# LFS off: a global git-lfs filter without the git-lfs binary breaks checkout
+# (llama.rn keeps test models in LFS). Sparse: only the Vulkan backend is needed.
+NOLFS=(-c advice.detachedHead=false -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false)
+git "${NOLFS[@]}" clone --depth 1 --filter=blob:none --sparse --branch "$LLAMA_RN_TAG" https://github.com/mybigday/llama.rn "$TMP/llama.rn"
+git "${NOLFS[@]}" -C "$TMP/llama.rn" sparse-checkout set vendor/llama.cpp/ggml/src/ggml-vulkan
+[ -f "$TMP/llama.rn/vendor/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp" ] || { echo "ggml-vulkan sources missing after checkout"; exit 1; }
 rm -rf "$VK"
 cp -r "$TMP/llama.rn/vendor/llama.cpp/ggml/src/ggml-vulkan" "$VK"
 rm -rf "$PKG/third_party/Vulkan-Headers" "$PKG/third_party/SPIRV-Headers"
-git clone --depth 1 --branch "$VULKAN_HEADERS_TAG" https://github.com/KhronosGroup/Vulkan-Headers "$PKG/third_party/Vulkan-Headers"
-git clone --depth 1 --branch "$SPIRV_HEADERS_TAG" https://github.com/KhronosGroup/SPIRV-Headers "$PKG/third_party/SPIRV-Headers"
+git "${NOLFS[@]}" clone --depth 1 --branch "$VULKAN_HEADERS_TAG" https://github.com/KhronosGroup/Vulkan-Headers "$PKG/third_party/Vulkan-Headers"
+git "${NOLFS[@]}" clone --depth 1 --branch "$SPIRV_HEADERS_TAG" https://github.com/KhronosGroup/SPIRV-Headers "$PKG/third_party/SPIRV-Headers"
 echo "::endgroup::"
 
 patch -d "$PKG" -p1 --forward < "$ROOT/fork/patches/llama-rn-vulkan.patch"
