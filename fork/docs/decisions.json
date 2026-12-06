@@ -92,16 +92,216 @@
       "rejected": [
         "github-actions"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "cpu-locks-gpu-layers-restore-on-gpu",
+      "reason": "bug1-run4-device-test; debounced slider write reproduced in test",
+      "rejected": [
+        "zero-store-only",
+        "notice-without-lock"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "reload-notice-on-device-mismatch",
+      "rejected": [
+        "auto-reload-model"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "opencl-note-only-for-opencl-gpu",
+      "rejected": [
+        "reword-note-for-vulkan"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "benchmark-records-active-backend",
+      "rejected": [
+        "show-cpu-when-0-layers"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "f16-ab-two-apks-same-commit-local-script",
+      "rejected": [
+        "in-app-runtime-toggle",
+        "shader-features-same-run"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "fork-tests-green-restore-upstream-workflows",
+      "pr": 2,
+      "rejected": [
+        "skip-or-delete-tests",
+        "workflows-with-changed-triggers"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "private-repo-fenrissulfr-pocketpal-vulkan",
+      "rejected": [
+        "mirror-everything",
+        "empty-repo"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "local-claude-session-after-run-5",
+      "rejected": [
+        "keep-cloud",
+        "builds-only-local"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "setup-build-env-user-space",
+      "rejected": [
+        "android-studio",
+        "distro-packages"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "no-github-actions-ever",
+      "hard_rule": true,
+      "reason": "owner directive",
+      "rejected": [
+        "actions-private-repo-manual-dispatch"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "id": "mobile-build-on-phone-until-own-server",
+      "reason": "build must work while laptop and PC are unreachable; own server planned and settled in a separate chat",
+      "scope": "interim; separate branch, not part of run 5 measurements",
+      "rejected": [
+        "hourly-rented-server",
+        "laptop-as-ssh-build-host"
+      ]
     }
   ],
   "status": {
-    "ci": "success_run_4_v1.25.1",
-    "device_test": "pending_run_3_feedback"
+    "ci": "disabled_local_builds",
+    "last_apk": "run_4_f16off_true",
+    "device_test": "run_4_done_gpu_detected",
+    "run_5": "code_done_build_pending",
+    "tests": "green_on_chore_fork_tests_green_pr2",
+    "repo": "private_FenrisSulfr_pocketpal-vulkan",
+    "script_validation": "setup_green_build_blocked_by_maven_429_in_cloud",
+    "mobile_build": "parked_until_needed_plan_termux"
   },
   "green_criteria": [
-    "active_gpu_shown",
-    "gguf_answers_correctly",
-    "output_matches_cpu",
-    "speed_near_termux"
+    {
+      "id": "active_gpu_shown",
+      "done": true
+    },
+    {
+      "id": "gguf_answers_correctly",
+      "done": true
+    },
+    {
+      "id": "output_matches_cpu",
+      "done": false
+    },
+    {
+      "id": "speed_near_termux",
+      "done": false,
+      "note": "termux_reference_missing"
+    },
+    {
+      "id": "gpu_pp_not_slower_than_cpu",
+      "done": false,
+      "added": "2026-12-06"
+    }
+  ],
+  "measurements": [
+    {
+      "date": "2026-12-06",
+      "apk": "run_4_f16off_true",
+      "model": "Qwen2.5-Coder-7B-Instruct-abliterated-Q4_K_M.gguf",
+      "model_gb": 4.68,
+      "bench": {
+        "pp": 128,
+        "tg": 32,
+        "pl": 1,
+        "nr": 3
+      },
+      "settings": {
+        "n_ctx": 8092,
+        "n_batch": 512,
+        "n_ubatch": 512,
+        "n_threads": 4,
+        "flash_attn": "off",
+        "cache_k": "f16",
+        "cache_v": "f16"
+      },
+      "disturbances": [
+        "two_background_downloads",
+        "charging"
+      ],
+      "results": [
+        {
+          "device": "CPU",
+          "n_gpu_layers": 0,
+          "pp_tps": 13.49,
+          "tg_tps": 1.82,
+          "mem_gb": 6
+        },
+        {
+          "device": "Vulkan0",
+          "n_gpu_layers": 99,
+          "pp_tps": 6.76,
+          "tg_tps": 4.5,
+          "mem_gb": 7
+        },
+        {
+          "device": "Vulkan0",
+          "n_gpu_layers": 99,
+          "pp_tps": 6.79,
+          "tg_tps": 4.52,
+          "mem_gb": 7,
+          "repeat": true
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "f16-off-and-no-shader-features-slow-pp",
+      "status": "open",
+      "test": "run_5_f16_ab_then_glslc_features_run"
+    },
+    {
+      "id": "slider-emits-programmatic-changes",
+      "status": "refuted",
+      "evidence": "@react-native-community/slider 5.0.1 dispatches only fromUser events"
+    },
+    {
+      "id": "ggml-vk-disable-f16-is-read",
+      "status": "confirmed",
+      "evidence": "llama.rn v0.13.0-rc.11 ggml-vulkan.cpp:4354-4356"
+    },
+    {
+      "id": "old-ndk-glslc-disables-shader-features",
+      "status": "open",
+      "evidence": "NDK 27.3 glslc reports shaderc v2022.3 ndk-r26c; all 7 features OFF"
+    },
+    {
+      "id": "laptop-bundle-killed-by-systemd-oomd",
+      "status": "refuted",
+      "evidence": "reproduced in cloud with 15 GB free RAM: heap 2048 MB, 7 workers, --minify false -> V8 'JavaScript heap out of memory' on phonemize/dist/en-g2p.cjs, same jest-worker SIGTERM message"
+    },
+    {
+      "id": "node-heap-4096-fixes-release-bundle",
+      "status": "confirmed",
+      "evidence": "cloud, heap 4096 MB, 2 workers, --minify false: 88 s, worker peak 3094 MB, all node 4458 MB; laptop build pending"
+    }
+  ],
+  "hard_rules": [
+    "no GitHub Actions builds in any repo"
   ]
 }

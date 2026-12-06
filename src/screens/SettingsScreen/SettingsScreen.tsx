@@ -344,10 +344,54 @@ export const SettingsScreen: React.FC = observer(() => {
     return 'gpu';
   };
 
+  // Fork: on Android, CPU always loads with 0 GPU layers (resolveDeviceSelection).
+  // The slider is locked to 0 there so it never shows or writes a stale value.
+  const cpuSelected =
+    Platform.OS === 'android' && getCurrentDeviceId() === 'cpu';
+  const shownGpuLayers = cpuSelected
+    ? 0
+    : modelStore.contextInitParams.n_gpu_layers;
+
+  // Fork: GPU layer count before switching to CPU, restored when switching back.
+  const lastGpuLayers = useRef<number | undefined>(undefined);
+
+  const handleGpuLayersChange = (value: number) => {
+    // A debounced slider write landing after CPU was picked must not undo it.
+    if (Platform.OS === 'android' && getCurrentDeviceId() === 'cpu') {
+      return;
+    }
+    modelStore.setNGPULayers(Math.round(value));
+  };
+
+  // Fork: the loaded context runs with the device it was loaded with.
+  const normalizeDevice = (name?: string) =>
+    !name ? 'CPU' : name.startsWith('HTP') ? 'HTP' : name;
+  const activeSettings = modelStore.activeContextSettings;
+  const deviceReloadPending =
+    !!modelStore.context &&
+    !!activeSettings &&
+    (normalizeDevice(activeSettings.devices?.[0]) !==
+      normalizeDevice(modelStore.contextInitParams.devices?.[0]) ||
+      (activeSettings.n_gpu_layers ?? 0) !== shownGpuLayers);
+
+  const gpuOption = deviceOptions.find(opt => opt.id === 'gpu');
+  const gpuIsVulkan = !!gpuOption?.deviceInfo?.backend
+    ?.toLowerCase()
+    .includes('vulkan');
+
   const handleDeviceSelect = (option: DeviceOption) => {
+    const currentLayers = modelStore.contextInitParams.n_gpu_layers ?? 0;
+    if (option.id === 'cpu' && getCurrentDeviceId() !== 'cpu') {
+      lastGpuLayers.current = currentLayers > 0 ? currentLayers : undefined;
+    }
+    const nGpuLayers =
+      option.id !== 'cpu' && lastGpuLayers.current !== undefined
+        ? lastGpuLayers.current
+        : option.n_gpu_layers;
+
     modelStore.setDevices(option.devices);
     modelStore.setNoGpuDevices(option.id === 'cpu');
-    modelStore.setNGPULayers(option.n_gpu_layers);
+    modelStore.setNGPULayers(nGpuLayers);
 
     // Only update flash attention if current value is not valid for the selected device
     const currentFlashAttn =
@@ -418,20 +462,26 @@ export const SettingsScreen: React.FC = observer(() => {
                     {/* GPU Layers Slider */}
                     <InputSlider
                       testID="gpu-layers-slider"
-                      value={modelStore.contextInitParams.n_gpu_layers}
-                      onValueChange={value =>
-                        modelStore.setNGPULayers(Math.round(value))
-                      }
+                      value={shownGpuLayers}
+                      onValueChange={handleGpuLayersChange}
+                      disabled={cpuSelected}
                       min={0}
                       max={99}
                       step={1}
                     />
                     <Text variant="labelSmall" style={styles.textDescription}>
                       {t(l10n.settings.layersOnGPU, {
-                        gpuLayers:
-                          modelStore.contextInitParams.n_gpu_layers.toString(),
+                        gpuLayers: shownGpuLayers.toString(),
                       })}
                     </Text>
+                    {deviceReloadPending && (
+                      <Text
+                        testID="device-reload-notice"
+                        variant="labelSmall"
+                        style={styles.textDescription}>
+                        {l10n.settings.modelReloadNotice}
+                      </Text>
+                    )}
                   </>
                 ) : (
                   /* Simplified UI when only CPU available */
@@ -465,6 +515,8 @@ export const SettingsScreen: React.FC = observer(() => {
                 {/* OpenCL quantization note for Android */}
                 {Platform.OS === 'android' &&
                   gpuSupported &&
+                  !gpuIsVulkan &&
+                  getCurrentDeviceId() === 'gpu' &&
                   (modelStore.contextInitParams.n_gpu_layers ?? 0) > 0 && (
                     <View>
                       <Text variant="labelSmall" style={styles.textDescription}>

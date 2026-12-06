@@ -206,6 +206,14 @@ export const BenchResultCard = ({result, onDelete, onShare}: Props) => {
                       </>
                     )}
                 </Text>
+                {/* Fork: backend the context actually ran on */}
+                {result.activeBackend && (
+                  <Text testID="bench-active-backend" style={styles.configText}>
+                    {result.activeBackend.gpu
+                      ? `Active: GPU (${result.activeBackend.devices?.join(', ') ?? '?'})`
+                      : `Active: CPU${result.activeBackend.reasonNoGPU ? ` (${result.activeBackend.reasonNoGPU})` : ''}`}
+                  </Text>
+                )}
                 <Text style={styles.configText}>
                   {/* Flash Attention Type */}
                   {(() => {

@@ -1,3 +1,38 @@
+# Abnahme Lauf 5 (2026-12-06): Geräteauswahl-Fix und F16-Vergleich
+
+## Build (lokal)
+
+`./fork/build-local.sh` baut aus demselben Commit `fork/out/pocketpal-vulkan-<sha>-f16off-true.apk` und `…-f16off-false.apk`. Aufs Handy: `./fork/publish-apks.sh` lädt beide als Pre-Release ins private Repo (einmalig `gh auth login`); am Handy im Browser unter Releases herunterladen. Beide haben dieselbe Paket-ID und Version: nacheinander **drüber installieren**, nicht deinstallieren, sonst sind die Modelle weg. Welche Variante gerade installiert ist, zeigt die App nicht an: Dateinamen notieren. Eine Kontrolle per logcat ist unsicher: ggml-vulkan gibt die Zeile `fp16: …` nur auf Debug-Level aus (`GGML_LOG_DEBUG`). Dass der Schalter wirkt, ist im Quellcode belegt (rc.11 `ggml-vulkan.cpp:4354–4356`: `device->fp16 = !force_disable_f16 && fp16_storage && fp16_compute`).
+
+## Fehler 1–3
+
+| Prüfpunkt | Erwartet | Ergebnis |
+|---|---|---|
+| CPU wählen | Slider gesperrt auf 0, „Ebenen auf GPU: 0“ | |
+| GPU wählen | vorheriger Schichtwert (z. B. 99) zurück | |
+| Auswahl weicht vom geladenen Modell ab | Hinweis „Modell muss neu geladen werden …“ unter dem Slider | |
+| GPU (Vulkan) gewählt | kein „Pure Q4_0 … OpenCL“-Hinweis | |
+| Benchmark-Karte | neue Zeile `Active: GPU (Vulkan0)` bzw. `Active: CPU (…)` | |
+
+## Messprotokoll
+
+Gleich für alle Läufe: PP 128, TG 32, PL 1, 3 Wdh., Kontext 8092, Batch/UBatch 512, 4 Threads, FA aus, KV f16/f16. **Keine Downloads im Hintergrund**, Ladezustand notieren. Nach Gerätewechsel Modell neu laden; je Zelle zwei Durchläufe, der **zweite zählt**. Die Zeile `Active:` der Karte mit eintragen.
+
+| APK | Modell | Gerät | PP t/s | TG t/s | Speicher | Active |
+|---|---|---|---|---|---|---|
+| f16off-true | Qwen2.5-Coder-7B Q4_K_M | CPU | | | | |
+| f16off-true | Qwen2.5-Coder-7B Q4_K_M | GPU 99 | | | | |
+| f16off-false | Qwen2.5-Coder-7B Q4_K_M | CPU | | | | |
+| f16off-false | Qwen2.5-Coder-7B Q4_K_M | GPU 99 | | | | |
+| besseres APK | Dolphin3.0-Llama3.1-8B Q6_K | CPU | | | | |
+| besseres APK | Dolphin3.0-Llama3.1-8B Q6_K | GPU 99 | | | | |
+| besseres APK | Dark-Oddity-12B-v2.1 Q4_K_M (7,28 GB) | CPU | | | | |
+| besseres APK | Dark-Oddity-12B-v2.1 Q4_K_M (7,28 GB) | GPU 99 | | | | |
+
+Antwortgleichheit (Grün-Kriterium): gleicher Prompt, Temperatur 0, CPU und GPU, beide Antworten sichern.
+
+---
+
 # Abnahme: Build mit GPU-Fix und Deutsch
 
 ## 1. GPU (Kernproblem)

@@ -89,6 +89,162 @@ describe('SettingsScreen', () => {
     },
   );
 
+  describe('Android CPU/GPU switch (Vulkan fork)', () => {
+    const originalOS = Platform.OS;
+    let originalSettings: typeof modelStore.contextInitParams;
+    const write = (patch: Partial<typeof modelStore.contextInitParams>) =>
+      runInAction(() => {
+        modelStore.contextInitParams = {
+          ...modelStore.contextInitParams,
+          ...patch,
+        };
+      });
+
+    beforeEach(() => {
+      originalSettings = {...modelStore.contextInitParams};
+      Platform.OS = 'android';
+      (getBackendDevicesInfo as jest.Mock).mockResolvedValue([
+        {deviceName: 'Vulkan0', type: 'igpu', backend: 'Vulkan'},
+        {deviceName: 'CPU', type: 'cpu', backend: 'CPU'},
+      ]);
+      (modelStore.setDevices as jest.Mock).mockImplementation(devices =>
+        write({devices}),
+      );
+      (modelStore.setNGPULayers as jest.Mock).mockImplementation(n_gpu_layers =>
+        write({n_gpu_layers}),
+      );
+      (modelStore.setNoGpuDevices as jest.Mock).mockImplementation(
+        no_gpu_devices => write({no_gpu_devices}),
+      );
+      write({
+        devices: ['Vulkan0'],
+        n_gpu_layers: 42,
+        no_gpu_devices: false,
+        flash_attn_type: 'off',
+      });
+    });
+
+    afterEach(() => {
+      Platform.OS = originalOS;
+      (modelStore.setDevices as jest.Mock).mockReset();
+      (modelStore.setNGPULayers as jest.Mock).mockReset();
+      (modelStore.setNoGpuDevices as jest.Mock).mockReset();
+      runInAction(() => {
+        modelStore.contextInitParams = originalSettings;
+        modelStore.context = undefined;
+        modelStore.activeContextSettings = undefined;
+      });
+      (getBackendDevicesInfo as jest.Mock).mockReset().mockResolvedValue([]);
+    });
+
+    const renderOnGpu = async () => {
+      const screen = render(<SettingsScreen />, {
+        withSafeArea: true,
+        withNavigation: true,
+      });
+      await waitFor(() => {
+        expect(
+          screen.getByTestId('device-option-gpu').props.accessibilityState
+            .checked,
+        ).toBe(true);
+      });
+      return screen;
+    };
+
+    it('CPU sets 0 layers and locks the slider; GPU restores the previous value', async () => {
+      const {getByTestId} = await renderOnGpu();
+
+      act(() => {
+        fireEvent.press(getByTestId('device-option-cpu'));
+      });
+      expect(modelStore.contextInitParams.devices).toEqual(['CPU']);
+      expect(modelStore.contextInitParams.no_gpu_devices).toBe(true);
+      expect(modelStore.contextInitParams.n_gpu_layers).toBe(0);
+      expect(getByTestId('gpu-layers-slider-input').props.value).toBe('0');
+      expect(getByTestId('gpu-layers-slider-input').props.editable).toBe(false);
+
+      act(() => {
+        fireEvent.press(getByTestId('device-option-gpu'));
+      });
+      expect(modelStore.contextInitParams.devices).toEqual(['Vulkan0']);
+      expect(modelStore.contextInitParams.no_gpu_devices).toBe(false);
+      expect(modelStore.contextInitParams.n_gpu_layers).toBe(42);
+    });
+
+    it('a debounced slider write after picking CPU does not restore GPU layers', async () => {
+      // The file's afterEach switches to real timers; the debounce needs fake ones.
+      jest.useFakeTimers();
+      const {getByTestId} = await renderOnGpu();
+
+      act(() => {
+        fireEvent(getByTestId('gpu-layers-slider'), 'valueChange', 99);
+        fireEvent.press(getByTestId('device-option-cpu'));
+      });
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+
+      expect(modelStore.contextInitParams.devices).toEqual(['CPU']);
+      expect(modelStore.contextInitParams.n_gpu_layers).toBe(0);
+    });
+
+    it('asks for a reload when the selection differs from the loaded context', async () => {
+      runInAction(() => {
+        modelStore.context = {} as any;
+        modelStore.activeContextSettings = {
+          ...modelStore.contextInitParams,
+          devices: ['Vulkan0'],
+          n_gpu_layers: 42,
+        } as any;
+      });
+      const {getByTestId, queryByTestId} = await renderOnGpu();
+      expect(queryByTestId('device-reload-notice')).toBeNull();
+
+      act(() => {
+        fireEvent.press(getByTestId('device-option-cpu'));
+      });
+      expect(getByTestId('device-reload-notice')).toBeTruthy();
+
+      act(() => {
+        fireEvent.press(getByTestId('device-option-gpu'));
+      });
+      expect(queryByTestId('device-reload-notice')).toBeNull();
+    });
+
+    it('hides the OpenCL quantization note for a Vulkan GPU', async () => {
+      const caps = require('../../../utils/deviceCapabilities');
+      const spy = jest
+        .spyOn(caps, 'checkGpuSupport')
+        .mockResolvedValue({isSupported: true});
+      try {
+        const {queryByText} = await renderOnGpu();
+        await act(async () => {});
+        expect(queryByText(l10n.en.settings.openCLQuantizationNote)).toBeNull();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('still shows the OpenCL quantization note for an OpenCL GPU', async () => {
+      (getBackendDevicesInfo as jest.Mock).mockResolvedValue([
+        {deviceName: 'GPUOpenCL', type: 'gpu', backend: 'OpenCL'},
+      ]);
+      write({devices: ['GPUOpenCL']});
+      const caps = require('../../../utils/deviceCapabilities');
+      const spy = jest
+        .spyOn(caps, 'checkGpuSupport')
+        .mockResolvedValue({isSupported: true});
+      try {
+        const {findByText} = await renderOnGpu();
+        expect(
+          await findByText(l10n.en.settings.openCLQuantizationNote),
+        ).toBeTruthy();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+
   it('renders settings screen correctly', async () => {
     const {getByText, getByDisplayValue} = render(<SettingsScreen />, {
       withSafeArea: true,
