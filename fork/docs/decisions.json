@@ -289,6 +289,16 @@
       "id": "old-ndk-glslc-disables-shader-features",
       "status": "open",
       "evidence": "NDK 27.3 glslc reports shaderc v2022.3 ndk-r26c; all 7 features OFF"
+    },
+    {
+      "id": "laptop-bundle-killed-by-systemd-oomd",
+      "status": "refuted",
+      "evidence": "reproduced in cloud with 15 GB free RAM: heap 2048 MB, 7 workers, --minify false -> V8 'JavaScript heap out of memory' on phonemize/dist/en-g2p.cjs, same jest-worker SIGTERM message"
+    },
+    {
+      "id": "node-heap-4096-fixes-release-bundle",
+      "status": "confirmed",
+      "evidence": "cloud, heap 4096 MB, 2 workers, --minify false: 88 s, worker peak 3094 MB, all node 4458 MB; laptop build pending"
     }
   ],
   "hard_rules": [
